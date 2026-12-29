@@ -145,8 +145,13 @@ def main(argv: list[str] | None = None, *, extension: SatyrnAgentExtension | Non
     arguments = sys.argv[1:] if argv is None else argv
     arg_parser = agent_cli.parser(active)
     args = arg_parser.parse_args(arguments)
-    if args.non_interactive and args.prompt is None and args.prompt_file is None:
-        arg_parser.error("--non-interactive requires --prompt or --prompt-file")
+    if args.prompt_sequence_file is not None:
+        if args.ui == "pax":
+            arg_parser.error("--prompt-sequence-file is not supported with --ui pax")
+        if not args.non_interactive:
+            arg_parser.error("--prompt-sequence-file requires --non-interactive")
+    if args.non_interactive and args.prompt is None and args.prompt_file is None and args.prompt_sequence_file is None:
+        arg_parser.error("--non-interactive requires --prompt, --prompt-file, or --prompt-sequence-file")
     project_dir = Path.cwd()
     try:
         if args.ui == "pax":
